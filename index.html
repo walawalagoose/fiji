@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>震源图谱 · 斐济海域的 1,000 次地震</title>
+<meta name="description" content="在斐济附近海域的 1,000 次地震中，对比四种抽样方法留下的空间分布和震源深度。">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="relief.webp" as="image">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="#lab"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 15Q10 1 24 3C38 5 41 21 33 30C24 42 8 37 4 29Q1 23 4 15Z"/><path d="M8 16Q12 6 24 7C34 9 36 19 30 27C22 37 12 33 8 27Q5 22 8 16Z"/><path d="M12 17C18 7 34 12 26 24S6 27 12 17Z"/><circle fill="#d14822" stroke="none" r="4.2" cx="18.5" cy="21.5"/></svg>震源图谱</a>
+<nav><a href="#lab" class="active">抽样实验</a><a href="#batch">重复实验</a><a href="#papers">文献导读</a></nav>
+<a class="csv" href="quakes.csv" download>原始数据</a></div></header>
+<main class="wrap">
+<div class="intro"><img src="globe.svg" alt="斐济在南太平洋的位置"><div><h1>斐济海域的 1,000 次地震</h1><p>只留下 <strong id="num">100</strong> 个点，还能看出哪里最密、哪里最深吗？</p></div>
+<div id="tour"><button onclick="scene(1)">对比网格</button><button onclick="scene(3)">追踪 575 km 误差</button><button id="auto">播放对照</button></div></div>
+<div class="layout" id="lab">
+<section class="maps">
+<div class="row tabbar"><div class="modes" id="views"></div>
+<div id="tools"><button id="minus" aria-label="缩小两幅图" title="缩小">−</button><output id="scale">1×</output><button id="plus" aria-label="放大两幅图" title="放大">+</button><button id="home" title="还原视野" aria-label="还原视野"></button></div></div>
+<div class="atlas"><div id="duo"></div><div id="legend"></div></div>
+<div class="readout"><b id="status" aria-live="polite"></b><div id="probe"></div></div>
+</section>
+<aside><div class="row"><h3>抽样方法</h3><button id="reset">复位</button></div>
+<div id="methods"></div><p id="why"></p>
+<div class="row"><label for="range">保留点数</label><output id="n"></output></div>
+<input type="range" min="20" max="400" step="10" value="100" id="range" aria-label="保留点数">
+<div class="row params"><label>网格宽度 <select id="grid"><option value="1">1°</option><option value="2" selected>2°</option><option value="4">4°</option></select></label><button id="again">换一组</button></div>
+<div id="metrics" aria-live="polite"></div><button id="max">定位误差最大的点</button></aside></div>
+<div class="fine"><span id="hint">点击震源查看深度和最近样本，放大后拖动地图。</span><a href="#batch">查看 30 次均值</a></div>
+<section id="batch" class="chapter">
+<div class="sectionheading"><div><small>重复实验　 /　每组抽样 30 次</small><h2>覆盖与疏密</h2></div><div id="budget" class="modes"></div></div>
+<p id="reading"></p><div id="bars"></div><div id="loss"></div>
+
+<details><summary>指标怎么算？</summary><p>从东经 165°、南纬 10° 开始划格。覆盖率是样本非空格数除以原始非空格数。占比偏差为各格样本占比与原占比之差的绝对值之和的一半（总变差距离 TV），0 表示两者相同。格子只参与统计，改变格宽不会重新选点。网格颜色按占比的平方根着色，颜色越亮，占比越高。</p><p>每条原记录用平面最近样本的深度估计，保留点误差为零，平局取编号较小者。1,000 个绝对误差取平均，得到重建 MAE。平面距离将经度差乘 cos(24°)，纬度差保持不变。联合最远点在此基础上增加深度轴，每 100 km 折合一个纬度单位。此处为教学对照，论文中的 Kriging 和学习模型见文献区。</p></details>
+<div class="fine"><span>每组使用种子 1 至 30，标注均值 ± 样本标准差。统计网格与上方联动。</span><a download href="results.csv">下载全部实验</a></div></section>
+<section id="papers" class="chapter"><small>文献导读　 /　从读图任务到区域表达</small><h2>五篇精读</h2><div class="modes" id="steps"></div><div id="case"></div><dialog id="light"><button>关闭 ×</button><img id="big"></dialog><h2>文献索引</h2><p>这里收录与抽样实验直接相关的 15 篇研究。选一行查看研究方法和它与地震图的联系。</p><div class="modes" id="filters"></div><div class="library"><div id="timeline"></div><article id="paper"></article></div></section>
+<footer><a href="quakes.csv" download>原始数据 CSV</a>　·　数据取自 <a href="https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/quakes.html">R datasets / quakes</a>，原始目录的 1,000 条子样本。<br>海底地形由 <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a> 绘制，<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">地形数据来源与许可</a>。定位图采用 <a href="https://www.naturalearthdata.com/">Natural Earth</a> 海岸线。<br>使用 Codex 辅助文献整理、编程与实验。</footer></main>
+<script src="data.js"></script><script src="refs.js"></script><script src="model.js"></script><script src="app.js"></script></body></html>
